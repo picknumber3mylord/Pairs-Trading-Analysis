@@ -1,0 +1,102 @@
+Settings
+  formation months 12, trading months 6, new portfolio every month
+  screens (formation data only): price at least $1 on every day, not in the bottom 10% by market cap on the last formation day, a return and positive volume on every day
+  universe: top 3000 screened stocks by formation dollar volume
+  prices: total-return index, $1 at the start of formation; distance trading restarts it at $1 when trading begins
+  distance: sum of squared differences of normalized prices; pairs of two share classes are allowed
+  pairs per portfolio: 20
+  cointegration: Engle-Granger p-value below 0.05 (stock a on stock b, normalized price levels, a = lower PERMNO), walking down the distance ranking until 20 pass, at most 1500 candidates
+  distance trading: gap pa - pb, open above 2 formation SDs of the gap, $1 long and $1 short
+  cointegration trading: spread pa - (alpha + beta pb) with formation OLS alpha, beta and prices continuing from formation; open above 2 formation SDs of the spread, $1 in a and $beta in b on opposite sides
+  exit: spread crosses zero, time stop, last available day of either stock, or window end; pairs can re-open
+  half-life: AR(1) fit of the daily change in the formation cointegration spread on its lagged level; filter between 2 and 30 trading days
+  time stop: 4 x half-life trading days, no re-entry until the spread crosses zero
+  missing return inside a stock's trading window: treated as 0
+  accepted vs rejected: the first 20 accepted and first 20 rejected pairs in distance order, all traded with the distance rule and no stop
+  development windows start 2010-01 to 2018-07, out-of-sample windows start 2019-01 to 2023-07
+  Newey-West lags 6
+Cost model
+  transaction cost: fixed 10 bp of each leg's opening value, at open and again at close
+  short borrow: 0.5% a year on the short leg's opening value, by calendar day
+  return on committed capital: portfolio P&L divided by 20 pair slots
+  return on employed capital: each month's portfolio P&L divided by the selected pairs that had a position open (or paid a cost) during that month (Rad et al., eq. 14)
+  return on capital in use: daily portfolio P&L divided by the pairs with an open position or a cost that day
+
+
+selection_summary
+
+        screened_mean  screened_min  screened_max  universe_mean  universe_min  universe_max  candidates_mean  candidates_min  candidates_max  cointegrated_mean  cointegrated_min  cointegrated_max  cointegrated_and_fast_mean  cointegrated_and_fast_min  cointegrated_and_fast_max
+period                                                                                                                                                                                                                                                                                
+dev         2813.0291          2675          2980      2813.0291          2675          2980          48.1359              40              82            24.0583                20                42                     22.8252                         20                         40
+oos         2893.9091          2639          3195      2850.5273          2639          3000          74.2545              41             244            31.0727                20                83                     21.2364                         20                         38
+
+
+spec_summary
+
+period                          dev                                                oos                                         
+spec                       distance     coint  coint_hl coint_stop  combined  distance     coint  coint_hl coint_stop  combined
+months                     108.0000  108.0000  108.0000   108.0000  108.0000   60.0000   60.0000   60.0000    60.0000   60.0000
+mean_monthly_net            -0.0006   -0.0001   -0.0002    -0.0002   -0.0003    0.0011    0.0013    0.0010    -0.0000   -0.0000
+mean_monthly_gross           0.0005    0.0014    0.0013     0.0012    0.0010    0.0023    0.0028    0.0024     0.0012    0.0012
+ann_return_net              -0.0077   -0.0017   -0.0022    -0.0027   -0.0032    0.0131    0.0161    0.0121    -0.0005   -0.0004
+ann_vol_net                  0.0174    0.0215    0.0231     0.0112    0.0118    0.0208    0.0264    0.0301     0.0131    0.0168
+sharpe_net                  -0.4425   -0.0794   -0.0953    -0.2420   -0.2690    0.6305    0.6097    0.4027    -0.0372   -0.0266
+sharpe_gross                 0.3621    0.7974    0.6725     1.2413    1.0426    1.2758    1.2498    0.9362     1.0631    0.8004
+mean_monthly_net_employed   -0.0008    0.0001    0.0000    -0.0003   -0.0004    0.0015    0.0024    0.0018    -0.0009    0.0004
+sharpe_net_employed         -0.3565    0.0394    0.0068    -0.1862   -0.2110    0.3320    0.6178    0.4997    -0.3308    0.1046
+mean_monthly_net_in_use     -0.0008   -0.0000   -0.0001    -0.0010   -0.0009    0.0019    0.0024    0.0014    -0.0013   -0.0017
+sharpe_net_in_use           -0.2489   -0.0049   -0.0478    -0.3107   -0.2718    0.2994    0.4337    0.3496    -0.2303   -0.2888
+nw_t_mean_net               -1.5466   -0.2860   -0.3485    -0.8085   -0.9078    1.2048    1.3420    0.9205    -0.1008   -0.0812
+nw_p_mean_net                0.1220    0.7749    0.7275     0.4188    0.3640    0.2283    0.1796    0.3573     0.9197    0.9353
+windows                    103.0000  103.0000  103.0000   103.0000  103.0000   55.0000   55.0000   55.0000    55.0000   55.0000
+avg_pairs_selected          20.0000   20.0000   20.0000    20.0000   20.0000   20.0000   20.0000   20.0000    20.0000   20.0000
+avg_capital_deployed         0.5175    0.6886    0.7061     0.2514    0.2623    0.4183    0.5736    0.6091     0.1781    0.1968
+avg_window_return_net       -0.0045   -0.0014   -0.0019    -0.0018   -0.0022    0.0074    0.0058    0.0024    -0.0009   -0.0011
+avg_window_return_gross      0.0026    0.0081    0.0070     0.0067    0.0056    0.0149    0.0145    0.0107     0.0067    0.0061
+trades_per_pair              1.4413    2.0107    1.8544     2.0107    1.8544    1.6000    1.8482    1.7327     1.8482    1.7327
+trades                    2969.0000 4142.0000 3820.0000  4142.0000 3820.0000 1760.0000 2033.0000 1906.0000  2033.0000 1906.0000
+convergence_rate             0.5012    0.5961    0.5513     0.2982    0.2743    0.5920    0.5883    0.5393     0.2922    0.2754
+mean_holding_days           45.2290   43.1287   47.9487    15.7414   17.8081   32.9449   39.1284   44.3001    12.1466   14.3101
+mean_net_per_trade          -0.0031   -0.0007   -0.0010    -0.0009   -0.0012    0.0051    0.0035    0.0019    -0.0003   -0.0003
+mean_gross_per_trade         0.0018    0.0040    0.0038     0.0033    0.0030    0.0098    0.0081    0.0066     0.0038    0.0038
+mean_net_converged           0.0298    0.0311    0.0385     0.0308    0.0378    0.0391    0.0445    0.0546     0.0476    0.0574
+mean_net_failed             -0.0362   -0.0476   -0.0495    -0.0144   -0.0159   -0.0442   -0.0551   -0.0598    -0.0201   -0.0223
+share_stop_exits             0.0000    0.0000    0.0000     0.6374    0.6508    0.0000    0.0000    0.0000     0.6360    0.6448
+share_end_exits              0.4924    0.4015    0.4463     0.0645    0.0749    0.3455    0.3615    0.4103     0.0595    0.0656
+share_delist_exits           0.0064    0.0024    0.0024     0.0000    0.0000    0.0625    0.0502    0.0504     0.0123    0.0142
+
+
+spec_tests
+
+                comparison  mean_monthly_diff    nw_t   nw_p  sharpe_a  sharpe_b
+period                                                                          
+dev       coint - distance             0.0005  1.6479 0.0994   -0.0794   -0.4425
+dev       coint_hl - coint            -0.0000 -0.3224 0.7471   -0.0953   -0.0794
+dev     coint_stop - coint            -0.0001 -0.2113 0.8327   -0.2420   -0.0794
+dev       combined - coint            -0.0001 -0.3067 0.7591   -0.2690   -0.0794
+oos       coint - distance             0.0002  0.3709 0.7107    0.6097    0.6305
+oos       coint_hl - coint            -0.0003 -0.5798 0.5621    0.4027    0.6097
+oos     coint_stop - coint            -0.0014 -1.7449 0.0810   -0.0372    0.6097
+oos       combined - coint            -0.0014 -1.8282 0.0675   -0.0266    0.6097
+
+
+accepted_vs_rejected
+
+           group  pairs  share_pairs_traded  mean_net_per_pair  trades  convergence_rate  mean_holding_days  mean_net_per_trade  mean_gross_per_trade  mean_net_converged  mean_net_failed  share_stop_exits  share_end_exits  share_delist_exits
+period                                                                                                                                                                                                                                           
+dev     accepted   2060              0.9451            -0.0006    3341            0.5253            45.1526             -0.0004                0.0045              0.0384          -0.0433            0.0000           0.4717              0.0030
+dev     rejected   2060              0.8806            -0.0016    2555            0.4192            50.1213             -0.0013                0.0037              0.0418          -0.0324            0.0000           0.5742              0.0067
+oos     accepted   1100              0.8727             0.0104    1922            0.5937            36.2914              0.0060                0.0107              0.0507          -0.0593            0.0000           0.3626              0.0437
+oos     rejected   1100              0.8264             0.0095    1646            0.5571            35.8390              0.0063                0.0110              0.0471          -0.0450            0.0000           0.3706              0.0723
+
+
+accepted_vs_rejected_tests
+
+                   measure  windows  mean_diff_accepted_minus_rejected   nw_t   nw_p
+period                                                                              
+dev       convergence_rate      103                             0.1084 6.7871 0.0000
+dev     mean_net_per_trade      103                             0.0012 0.5537 0.5798
+dev      mean_net_per_pair      103                             0.0010 0.3155 0.7524
+oos       convergence_rate       55                             0.0478 1.9813 0.0476
+oos     mean_net_per_trade       55                             0.0002 0.0499 0.9602
+oos      mean_net_per_pair       55                             0.0010 0.1848 0.8534

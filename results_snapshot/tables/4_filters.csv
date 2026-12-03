@@ -1,0 +1,3 @@
+sample,portfolios,stocks_after_screens,stocks_after_screens_min,stocks_after_screens_max,stocks_used,closest_pairs_checked_to_find_20_cointegrated,share_passing_cointegration_pct,share_of_passing_with_half_life_2_to_30_pct
+2010-2018,103,2813.029126213592,2675,2980,2813.029126213592,40.04854368932039,50.26754149523837,94.92222715382887
+2019-2023,55,2893.909090909091,2639,3195,2850.5272727272727,43.127272727272725,44.53648665390922,78.80081210017778
