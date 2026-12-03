@@ -1,4 +1,6 @@
 data/
 results/
+output/
 __pycache__/
 .DS_Store
+team_notebook_12_01/

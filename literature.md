@@ -1,0 +1,38 @@
+# Pairs trading literature index
+
+Figures come from abstracts, search snippets or citing papers. Check the original paper before citing a number.
+
+## Recent studies (2020 onward)
+
+| Study | Market and sample | What they do | Reported result | Relevance to us | Reliability |
+|---|---|---|---|---|---|
+| [Han, He & Toh (2023), European Journal of Operational Research](https://www.sciencedirect.com/science/article/abs/pii/S037722172200769X) ([SSRN](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3835692)) | US stocks, 1980–2020 | Pair stocks by clustering on firm characteristics as well as prices | Sharpe 1.73 and 15.9% a year after 20 bps costs (agglomerative version); some citing papers say gains vanish with costs | Different pair selection; strong but mostly pre-2010 sample | Peer-reviewed; secondary readings conflict |
+| [Sarmento & Horta (2020), Expert Systems with Applications](https://www.researchgate.net/publication/341126039_Enhancing_a_Pairs_Trading_strategy_with_the_application_of_Machine_Learning) | ETFs | Cointegration, Hurst < 0.5, half-life between 1 day and 1 year, at least 12 mean crossings a year | Filters improve the strategy (exact figures not verified) | Uses half-life only as a loose check, plus zero crossings | Peer-reviewed |
+| [Coliva (2022), Politecnico di Milano thesis](https://www.politesi.polimi.it/retrieve/70a9f177-c27a-4be8-81be-414447397ca4/2022_07_Coliva_01.pdf) | Tuning the Sarmento & Horta rules | Searches over Hurst, half-life and mean-crossing thresholds | Those thresholds "were not crucial" | Supports our finding that the half-life filter adds little | Master's thesis |
+| [Zhu (2024), Yale](https://economics.yale.edu/sites/default/files/2024-05/Zhu_Pairs_Trading.pdf) | All CRSP stocks, 2003–2023 (13,386 securities) | Gatev et al. distance method with a one-day wait; top 20, 100 or 500 pairs; same-industry and liquidity variants | 0.46% a month for top 20 (Sharpe 0.81); 0.50% a month for top 500 (Sharpe 1.35), quoted as 6.2% a year. No explicit transaction or borrow costs are deducted; the "robust to costs" claim rests on the one-day wait and a liquidity filter. The largest monthly returns come from stock splits and delistings. | Closest recent US replication, but returns are effectively gross and include 2003–2009 | Undergraduate senior essay; checked against the full text |
+| [Kohli, SSRN](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7438880) | Cointegrated ETF pairs | Predicting convergence; 20-day holding limit | Half-life 34.6 days vs 20-day limit gives 13.8% convergence; mean reversion speeds up after COVID | Time limit shorter than reversion time leads to low convergence | Working paper |
+| [PEP/KO case study (2026), arXiv](https://arxiv.org/html/2609.35359) | One pair (PepsiCo / Coca-Cola) | Cointegration, half-life about 32 days | Mean reversion did not persist from 2023 | Formation-period relationships break out of sample | Preprint, single pair |
+| [Pairs trading with time-series deep learning models, ScienceDirect](https://www.sciencedirect.com/science/article/pii/S2405918826000024) | Not verified | Transformer and other deep models for signals | Higher Sharpe than a relative-value baseline, also under higher costs, because they trade less and hold longer | Holding behaviour matters for after-cost results | Peer-reviewed; details not verified |
+| [Toronto Stock Exchange study (2023), International Journal of Finance & Economics](https://ideas.repec.org/a/wly/ijfiec/v28y2023i1p193-207.html) | Canadian stocks | Profitability of pairs trading | Not verified | Non-US evidence | Peer-reviewed; details not verified |
+| ["Gold Standard Pairs Trading Rules: Are They Valid?" (2020), arXiv](https://arxiv.org/pdf/2010.01157) | Not verified | Tests standard entry and exit rules such as the 2 SD trigger | Not verified | Our entry rule is the standard one tested here | Preprint |
+| [Survey of statistical arbitrage pairs trading (2025), University of Warsaw WP 482](https://www.wne.uw.edu.pl/application/files/5317/5698/2606/WNE_WP482.pdf) | Reviews over 100 papers from 2016–2023 | Survey | Not verified | Best starting point for a recent overview | Working paper |
+| [Quantpedia: pairs trading with country ETFs](https://quantpedia.com/strategies/pairs-trading-with-country-etfs) | Country ETFs | Fixed time stop tested from 1 to 120 days | About 20 days worked best | Supports testing a fixed 20-day stop as a benchmark | Practitioner summary |
+
+## Earlier benchmark studies
+
+| Study | Market and sample | What they do | Reported result | Relevance to us |
+|---|---|---|---|---|
+| [Gatev, Goetzmann & Rouwenhorst (2006)](http://stat.wharton.upenn.edu/~steele/Courses/434/434Context/PairsTrading/PairsTradingGGR.pdf) | US stocks, 1962–2002 | Distance method, 12-month formation, 6-month trading | Profitable; profits declining over time | Our baseline |
+| [Do & Faff (2010), Financial Analysts Journal](https://www.researchgate.net/publication/47554136_Does_Simple_Pairs_Trading_Still_Work) | US stocks | Adds same-industry and zero-crossing criteria | More zero crossings associated with higher returns; declining profitability from more non-converging pairs | Source for industry and zero-crossing filters |
+| [Do & Faff (2012), Journal of Financial Research](https://www.researchgate.net/publication/228259167_Are_Pairs_Trading_Profits_Robust_to_Trading_Costs) | US stocks, 1963–2009 | Full trading costs including short-selling fees | Still profitable after costs, "at much more modest levels" | Cost modelling benchmark |
+| [Rad, Low & Faff (2016), Quantitative Finance](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2614233) | US stocks, 1962–2014 | Distance, cointegration and copula methods | After costs: 38, 33 and 5 bps a month; fewer trading opportunities from 2009 | Our cointegration baseline |
+| [Clegg & Krauss (2018), Quantitative Finance](https://www.researchgate.net/publication/320236167_Pairs_trading_with_partial_cointegration) | S&P 500 constituents, 1990–2015 | Partial cointegration (spread has a random-walk and a mean-reverting part) | Reported at least 12% a year after costs (from a citing paper) | Alternative to strict cointegration |
+| [Chen, Chen, Chen & Li (2019), Management Science](https://pubsonline.informs.org/doi/10.1287/mnsc.2017.2825) | US stocks | Pairs chosen by return correlation, monthly rebalancing | Large, significant abnormal returns, mostly short-term reversal and industry momentum; declining over time | Different design (return-based, monthly) |
+| [Krauss (2017), Journal of Economic Surveys](https://www.researchgate.net/publication/302872529_STATISTICAL_ARBITRAGE_PAIRS_TRADING_STRATEGIES_REVIEW_AND_OUTLOOK_STATISTICAL_ARBITRAGE_PAIRS_TRADING_STRATEGIES) | Review | Survey of distance, cointegration, time-series, stochastic control and other methods | Overview | Standard review to cite |
+| [Engelberg, Gao & Jagannathan (2009), working paper](https://www.researchgate.net/publication/228289635_An_Anatomy_of_Pairs_Trading_The_Role_of_Idiosyncratic_News_Common_Information_and_Liquidity) | US stocks, 1993–2006 | Profit by day since divergence | Most profit in the first few days; lower when divergence is news-driven | Motivation for time limits |
+
+## Takeaways
+
+- No study found shows a half-life filter or half-life-based time stop producing positive after-cost returns on US stocks after 2010.
+- Positive after-cost results mostly come from long samples dominated by pre-2010 years, or from different designs (clustering, partial cointegration, return-based pairs).
+- Profits have declined over time, mainly through lower convergence rates, which matches our results.

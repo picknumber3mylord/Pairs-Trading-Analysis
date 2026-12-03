@@ -21,6 +21,8 @@ TYPES = {
     "DlyVol": pa.float64(),
     "DlyBid": pa.float64(),
     "DlyAsk": pa.float64(),
+    "ShrOut": pa.float64(),
+    "sprtrn": pa.float64(),
 }
 
 

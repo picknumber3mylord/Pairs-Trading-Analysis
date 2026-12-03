@@ -5,7 +5,7 @@ import pandas as pd
 import pipeline as pl
 
 EXAMPLE_PATH = "data/example.csv"
-OUT_PATH = "results/example_output.txt"
+OUT_PATH = "output/example_output.txt"
 START = pd.Period("2018-01", "M")
 N_STOCKS = 100
 
@@ -13,8 +13,9 @@ N_STOCKS = 100
 def main():
     df = pd.read_csv(EXAMPLE_PATH)
     tickers = df.groupby("PERMNO")["Ticker"].last()
-    R, DV, HS, PC, dates, permnos = pl.load_panel(df)
-    w = pl.run_window(R, DV, HS, PC, dates, permnos, START, N_STOCKS)
+    D = pl.load_panel(df)
+    dates = D["dates"]
+    w = pl.run_window(D, START, N_STOCKS)
     w["period"] = "example"
     tables = pl.build_tables([w])
 
@@ -32,12 +33,12 @@ def main():
         "Working example: one formation and trading window",
         f"  data: {EXAMPLE_PATH}, {df['PERMNO'].nunique()} most liquid stocks of 2017, {len(df):,} daily rows",
         f"  formation {dates[fi[0]].date()} to {dates[fi[-1]].date()} ({len(fi)} days), trading {dates[ti[0]].date()} to {dates[ti[-1]].date()} ({len(ti)} days)",
-        f"  universe {w['universe']}, candidates {len(cand)}, cointegrated {int(cand['accepted'].sum())}, cointegrated with half-life <= {pl.MAX_HALF_LIFE}: {int((cand['accepted'] & (cand['half_life'] <= pl.MAX_HALF_LIFE)).sum())}",
+        f"  universe {w['universe']}, candidates {len(cand)}, cointegrated {int(cand['accepted'].sum())}, cointegrated with half-life in {pl.HALF_LIFE_RANGE}: {int((cand['accepted'] & pl.in_range(cand['half_life'])).sum())}",
     ])
     parts = [
         pl.settings_text().replace(f"top {pl.N_STOCKS}", f"top {N_STOCKS}"),
         header,
-        "Top 20 candidate pairs\n\n" + pl.fmt(cand.head(20)[["rank", "ticker_a", "ticker_b", "dist", "pval", "half_life", "sigma", "accepted"]].set_index("rank")),
+        "Top 20 candidate pairs\n\n" + pl.fmt(cand.head(20)[["rank", "ticker_a", "ticker_b", "dist", "pval", "beta", "half_life", "gap_sd", "resid_sd", "accepted"]].set_index("rank")),
         "Results by specification (window_net and window_gross are six-month returns on committed capital)\n\n" + pl.fmt(specs.T),
         "Accepted vs rejected candidates (no time stop)\n\n" + pl.fmt(accrej.T),
         "Trades of the cointegration specification\n\n" + pl.fmt(trades[trades["spec"] == "coint"][["ticker_a", "ticker_b", "entry_date", "exit_date", "days", "reason", "gross", "net"]].reset_index(drop=True)),

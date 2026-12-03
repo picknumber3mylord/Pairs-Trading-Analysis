@@ -5,18 +5,18 @@ import pandas as pd
 
 import pipeline as pl
 
-HL_QUANTILES = [0.2, 0.4, 0.6, 0.8]
 STOP_MULTS = [1.0, 2.0, 3.0, 4.0, 6.0]
-OUT_PATH = "results/calibration.txt"
+STOP_SDS = [3.0, 4.0, 5.0, 6.0]
+OUT_PATH = "output/calibration.txt"
 
 
-def evaluate(windows, pick):
+def evaluate(windows, mult):
     months, pairs, deployed = [], [], []
     for w in windows:
-        idx, key = pick(w["cand"])
-        net, gross, held = pl.portfolio(idx, w["sims"][key])
+        ranks = pl.select(w["cand"])["coint"][0]
+        net, gross, held = pl.portfolio(ranks, w["sims"][mult], len(w["dates"]))
         months.append(pl.to_monthly(w["dates"], net, gross))
-        pairs.append(len(idx))
+        pairs.append(len(ranks))
         deployed.append(held.mean())
     m = pd.concat(months).groupby(level=0).mean()
     return {
@@ -30,42 +30,37 @@ def evaluate(windows, pick):
 
 
 def main():
-    R, DV, HS, PC, dates, permnos = pl.load_data()
+    D = pl.load_data()
     windows = []
     for start in pl.period_starts("dev"):
-        w = pl.form_window(R, DV, HS, PC, dates, permnos, start, pl.N_STOCKS)
-        w["sims"] = {m: pl.trade_window(w, m)[0] for m in [None] + STOP_MULTS}
-        del w["Rt"], w["Ht"]
+        w = pl.form_window(D, start, pl.N_STOCKS)
+        ranks = pl.select(w["cand"])["coint"][0]
+        w["sims"] = {m: pl.trade_pairs(w, ranks, "coint", m)[0] for m in [None] + STOP_MULTS}
+        w["sims"].update({("sd", k): pl.trade_pairs(w, ranks, "coint", None, k)[0] for k in STOP_SDS})
+        del w["Rt"], w["cal"]
         windows.append(w)
         print(start, flush=True)
 
     cands = pd.concat([w["cand"] for w in windows])
     accepted_hl = cands.loc[cands["pval"] < pl.COINT_P, "half_life"]
-    rows = [{"grid": "reference", "value": np.nan, **evaluate(windows, lambda c: (pl.select(c)["coint"][0], None))}]
-    for q in HL_QUANTILES:
-        cutoff = round(accepted_hl.quantile(q), 1)
-        rows.append({"grid": f"half_life_cutoff_q{q:.1f}", "value": cutoff, **evaluate(windows, lambda c: (pl.select(c, cutoff)["coint_hl"][0], None))})
-    for mult in STOP_MULTS:
-        rows.append({"grid": "stop_mult", "value": mult, **evaluate(windows, lambda c: (pl.select(c)["coint"][0], mult))})
+    rows = [{"stop": "none", "value": np.nan, **evaluate(windows, None)}]
+    rows += [{"stop": "time (x half-life)", "value": m, **evaluate(windows, m)} for m in STOP_MULTS]
+    rows += [{"stop": "spread (SDs)", "value": k, **evaluate(windows, ("sd", k))} for k in STOP_SDS]
     table = pd.DataFrame(rows)
-
-    hl_rows = table[table["grid"].str.startswith("half_life")]
-    stop_rows = table[table["grid"] == "stop_mult"]
-    best_hl = hl_rows.loc[hl_rows["sharpe_net"].idxmax(), "value"]
-    best_mult = stop_rows.loc[stop_rows["sharpe_net"].idxmax(), "value"]
+    best = lambda kind: table[table["stop"] == kind].sort_values("sharpe_net").iloc[-1]["value"]
+    best_mult, best_sd = best("time (x half-life)"), best("spread (SDs)")
 
     text = "\n\n".join([
         "Calibration on development windows only (trading starts 2010-01 to 2018-07)",
         "Criterion: highest net Sharpe ratio of monthly returns on committed capital",
-        "Half-life grid: quantiles of the half-life of cointegrated candidates, cointegration spec without time stop",
-        "Stop grid: multiples of half-life, cointegration spec without half-life filter",
-        "Half-life of cointegrated candidates (trading days)\n" + accepted_hl.replace(np.inf, np.nan).describe(percentiles=[0.1, 0.2, 0.4, 0.5, 0.6, 0.8, 0.9]).to_string(float_format=lambda v: f"{v:.2f}"),
+        "Grid: cointegration strategy with no stop, a time stop (multiple of the half-life) or a spread stop (close beyond k formation SDs)",
+        f"The half-life filter is fixed at {pl.HALF_LIFE_RANGE[0]:g} to {pl.HALF_LIFE_RANGE[1]:g} trading days (Midpoint Review) and is not tuned",
+        "Half-life of cointegrated candidates (trading days)\n" + accepted_hl.replace(np.inf, np.nan).describe(percentiles=[0.1, 0.25, 0.5, 0.75, 0.9]).to_string(float_format=lambda v: f"{v:.2f}"),
         f"Cointegrated candidates with no mean reversion (infinite half-life): {int(np.isinf(accepted_hl).sum())}",
-        pl.fmt(table.set_index("grid")),
-        f"Frozen: MAX_HALF_LIFE = {best_hl}, STOP_MULT = {best_mult}",
+        pl.fmt(table.set_index(["stop", "value"])),
+        f"Frozen: STOP_MULT = {best_mult} (main time stop), STOP_SD = {best_sd} (spread-stop robustness run)",
     ]) + "\n"
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
-    table.to_csv(OUT_PATH.replace(".txt", ".csv"), index=False)
     with open(OUT_PATH, "w") as f:
         f.write(text)
     print(text)
