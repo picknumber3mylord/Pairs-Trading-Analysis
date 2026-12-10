@@ -1,5 +1,7 @@
 # Connected pairs trading project
 
+Directions for running the analysis
+
 Download the repository 
 ```sh
 git clone https://github.com/picknumber3mylord/Pairs-Trading-Analysis.git
