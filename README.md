@@ -1,4 +1,11 @@
 # Connected pairs trading project
+
+Download the repository 
+```sh
+https://github.com/picknumber3mylord/Pairs-Trading-Analysis.git
+cd Pairs-Trading-Analysis
+```
+
 Run from this directory. Python 3.11–3.13 recommended.
 
 ```sh
