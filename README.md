@@ -2,7 +2,7 @@
 
 Download the repository 
 ```sh
-https://github.com/picknumber3mylord/Pairs-Trading-Analysis.git
+git clone https://github.com/picknumber3mylord/Pairs-Trading-Analysis.git
 cd Pairs-Trading-Analysis
 ```
 
