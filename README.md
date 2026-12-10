@@ -1,6 +1,9 @@
 # Connected pairs trading project
 
-Directions for running the analysis
+## Change Log
+No changes to analysis as of presentation due date: 12/3/2026 7pm.
+
+## Directions for running the analysis
 
 Download the repository 
 ```sh
