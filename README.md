@@ -8,7 +8,7 @@ git clone https://github.com/picknumber3mylord/Pairs-Trading-Analysis.git
 cd Pairs-Trading-Analysis
 ```
 
-Run from this directory. Python 3.11–3.13 recommended.
+Run from this directory. Python 3.11–3.13 recommended. Data acquisition should take several minutes and result in a 1.32 GB .pkl file.
 
 ```sh
 python -m pip install -r requirements.txt
