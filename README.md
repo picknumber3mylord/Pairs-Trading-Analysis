@@ -8,7 +8,7 @@ git clone https://github.com/picknumber3mylord/Pairs-Trading-Analysis.git
 cd Pairs-Trading-Analysis
 ```
 
-Run from this directory. Python 3.11–3.13 recommended. Data acquisition should take several minutes and result in a 1.32 GB .pkl file.
+Run from this directory. Python 3.11–3.13 recommended. Data acquisition should take several minutes and result in a 1.32 GB .pkl file. Look at data disclaimer below.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -26,6 +26,15 @@ python tables.py
 python figures.py
 python example.py
 ```
+
+## Data Access and Disclaimer
+This project uses historical equity data from the CRSP database accessed through Wharton Research Data Services (WRDS). Due to licensing and data redistribution restrictions, the underlying datasets are not included in this repository.
+
+To reproduce our analysis, users must have an active WRDS account with authorized access to CRSP through a subscribing institution. Eligible users can obtain the required data at [wrds.wharton.upenn.edu](https://wrds.wharton.upenn.edu/) and follow the data acquisition and preprocessing procedures provided in this repository.
+
+Users are responsible for complying with all applicable WRDS and CRSP licensing agreements, including restrictions on unauthorized sharing and redistribution of proprietary data.
+
+## Notes
 
 Acquisition uses legacy CRSP `dsf`, dated `msenames`, and `dsi` (S&P 500 index return). Requires WRDS access to those tables. The default final cohort starts July 2023, so its six-month trading window ends December 2023. Raw cache: `data/crsp_data.pkl`, a dictionary with `first_day`, `last_day`, `data`. The lookup is `data/permno_lookup.pkl`. No credentials are embedded. Use `--audit` for the original missing-price audit. Existing notebook caches can be used with `python prep.py --input /path/to/crsp_data.pkl` if they contain all required columns; otherwise refresh acquisition. Only load trusted pickle files.
 
